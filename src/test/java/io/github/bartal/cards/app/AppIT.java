@@ -43,7 +43,7 @@ class AppIT {
     @Container
     static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7-alpine").withExposedPorts(6379);
     @Container
-    static final KafkaContainer KAFKA = new KafkaContainer("apache/kafka:3.9.0");
+    static final KafkaContainer KAFKA = new KafkaContainer("apache/kafka:3.8.1");
 
     @DynamicPropertySource
     static void addresses(DynamicPropertyRegistry registry) {
