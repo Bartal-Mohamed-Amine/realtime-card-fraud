@@ -1,0 +1,21 @@
+cards:
+  port: 8583
+  secret: ${CARD_SECRET}            # hashes the card numbers; the application refuses to start without it
+  redis: ${REDIS_URL:redis://localhost:6379}
+  redis-timeout-millis: 100         # after this, a shop cannot wait: answer without the history
+  demo: ${DEMO:false}               # play simulated payments
+  demo-per-second: ${DEMO_PER_SECOND:25}
+spring:
+  application.name: cards
+  threads.virtual.enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        max.block.ms: 2000
+        linger.ms: 20
+    consumer:
+      group-id: screen
+      auto-offset-reset: latest
+management.endpoints.web.exposure.include: health
