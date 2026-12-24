@@ -10,7 +10,9 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -54,8 +56,11 @@ class Demo {
         try (IsoClient client = new IsoClient("localhost", server.port())) {
             for (int day = -HABITS; day < 0; day++) { // people have habits before the show starts
                 List<CompletableFuture<IsoMessage>> answers = new ArrayList<>();
-                for (World.Event event : world.day(today + day * DAY)) answers.add(client.send(terminal.write(event)));
-                for (CompletableFuture<IsoMessage> answer : answers) answer.get(30, TimeUnit.SECONDS);
+                for (World.Event event : world.day(today + day * DAY)) {
+                    answers.add(client.send(terminal.write(event)));
+                    if (answers.size() == 32) wait(answers); // quickly, but without flooding Redis
+                }
+                wait(answers);
             }
             synchronized (this) {
                 score = new Score(true, true, 0, 0, 0, 0, 0, 0);
@@ -71,9 +76,14 @@ class Demo {
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-        } catch (IOException | java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) {
+        } catch (IOException | ExecutionException | TimeoutException e) {
             LOG.warn("The simulated shops stopped: {}", e.toString());
         }
+    }
+
+    private static void wait(List<CompletableFuture<IsoMessage>> answers) throws InterruptedException, ExecutionException, TimeoutException {
+        for (CompletableFuture<IsoMessage> answer : answers) answer.get(30, TimeUnit.SECONDS);
+        answers.clear();
     }
 
     private synchronized void count(World.Event event, boolean refused) {
