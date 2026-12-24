@@ -39,7 +39,7 @@ public final class World {
         String number, hash;
         double perDay, wealth, webShare;
         List<Shop> favourites = new ArrayList<>();
-        int tripLeft, tripCountry;
+        int tripLeft, tripCountry, opens;
     }
 
     private final Random random;
@@ -47,7 +47,7 @@ public final class World {
     private final List<List<Shop>> streets = new ArrayList<>();  // by kind, in Morocco
     private final List<List<Shop>> webs = new ArrayList<>();     // by kind, Moroccan and foreign
     private final double fraudPerCardAndDay;
-    private int shops;
+    private int shops, today = -1;
 
     public World(int cards, long seed, double fraudPerCardAndDay, CardNumbers numbers) {
         this.random = new Random(seed);
@@ -62,6 +62,7 @@ public final class World {
             h.wealth = Math.exp(random.nextGaussian() * .5);
             h.webShare = Math.pow(random.nextDouble(), 2) * .7;
             for (int k = 0; k < 6; k++) h.favourites.add(one(streets.get(pick(STREET))));
+            h.opens = random.nextDouble() < .3 ? random.nextInt(150) : 0; // banks give new cards every day
             holders.add(h);
         }
     }
@@ -80,7 +81,9 @@ public final class World {
     /** Everything that happens on one day, in order. Call it day after day. */
     public List<Event> day(long start) {
         List<Event> events = new ArrayList<>();
+        today++;
         for (Holder h : holders) {
+            if (h.opens > today) continue;
             if (h.tripLeft > 0) h.tripLeft--;
             else if (random.nextDouble() < .0018) {
                 h.tripLeft = 3 + random.nextInt(9);
@@ -159,6 +162,7 @@ public final class World {
         long time = start + (long) (random.nextDouble() * 20 * HOUR);
         for (int i = 15 + random.nextInt(50); i > 0; i--) {
             Holder h = one(holders);
+            if (h.opens > today) continue;
             events.add(event(h, time, target, Entry.ONLINE, 5 + random.nextDouble() * 13, Truth.CARD_TEST));
             if (random.nextDouble() < .25) {
                 Shop shop = one(webs.get(random.nextDouble() < .6 ? 0 : 1));
