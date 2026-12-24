@@ -62,6 +62,8 @@ def main(file):
               'chosen_on_days_100_to_119': {way: round(cost(r[choose], fraud[choose], amount[choose]) / 20) for way, r in ways.items()},
               'test': {way: describe(r[test], fraud[test], amount[test], days) for way, r in ways.items()}}
     truth = table['truth'].values
+    new = table['payments_known'].values < 10
+    report['new_cards_test'] = {'payments': int((test & new).sum()), **describe(ways['model_limit_by_amount'][test & new], fraud[test & new], amount[test & new], days)}
     report['caught_by_kind_percent'] = {kind: {way: round(100 * float(ways[way][test & (truth == kind)].mean()), 1) for way in ('rules', 'model_limit_by_amount')}
                                         for kind in sorted(set(truth) - {'HONEST'})}
     print(json.dumps(report, indent=1))
