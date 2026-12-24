@@ -1,0 +1,80 @@
+{
+ "payments_tested": 589265,
+ "frauds_tested": 1405,
+ "fraud_percent": 0.238,
+ "trees": 616,
+ "average_precision": 0.731,
+ "expected_frauds": 1246,
+ "expected_before_correction": 995,
+ "costs": {
+  "handling": 100,
+  "angry_customer": 80
+ },
+ "chosen_on_days_100_to_119": {
+  "accept_everything": 50147,
+  "rules": 37787,
+  "model_one_limit": 14883,
+  "model_limit_by_amount": 14345,
+  "model_or_rules": 15559
+ },
+ "test": {
+  "accept_everything": {
+   "cost_per_day": 49844,
+   "fraud_caught_percent": 0.0,
+   "stolen_money_saved_percent": 0.0,
+   "honest_refused_in_10000": 0.0,
+   "refused": 0,
+   "right_refusals_percent": null
+  },
+  "rules": {
+   "cost_per_day": 38197,
+   "fraud_caught_percent": 29.5,
+   "stolen_money_saved_percent": 28.5,
+   "honest_refused_in_10000": 16.6,
+   "refused": 1388,
+   "right_refusals_percent": 29.9
+  },
+  "model_one_limit": {
+   "cost_per_day": 16648,
+   "fraud_caught_percent": 70.9,
+   "stolen_money_saved_percent": 70.7,
+   "honest_refused_in_10000": 13.0,
+   "refused": 1759,
+   "right_refusals_percent": 56.6
+  },
+  "model_limit_by_amount": {
+   "cost_per_day": 13436,
+   "fraud_caught_percent": 69.5,
+   "stolen_money_saved_percent": 80.9,
+   "honest_refused_in_10000": 21.5,
+   "refused": 2238,
+   "right_refusals_percent": 43.6
+  },
+  "model_or_rules": {
+   "cost_per_day": 15267,
+   "fraud_caught_percent": 69.5,
+   "stolen_money_saved_percent": 81.2,
+   "honest_refused_in_10000": 34.1,
+   "refused": 2983,
+   "right_refusals_percent": 32.8
+  }
+ },
+ "caught_by_kind_percent": {
+  "CARD_TEST": {
+   "rules": 77.5,
+   "model_limit_by_amount": 97.7
+  },
+  "CLONED_CARD": {
+   "rules": 19.1,
+   "model_limit_by_amount": 85.8
+  },
+  "STOLEN_CARD": {
+   "rules": 4.2,
+   "model_limit_by_amount": 40.5
+  },
+  "STOLEN_NUMBER": {
+   "rules": 8.1,
+   "model_limit_by_amount": 57.7
+  }
+ }
+}
