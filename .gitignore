@@ -1,0 +1,6 @@
+target/
+model/*.csv
+__pycache__/
+.idea/
+*.iml
+.env
