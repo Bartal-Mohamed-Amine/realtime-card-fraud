@@ -1,0 +1,4 @@
+{"per_second":500,"payments":15000,"all_answered":true,"half_under_ms":0.59,"p95_ms":1.54,"p99_ms":3.29,"p999_ms":5.58,"slowest_ms":15.3,"answers":"{00=14639, 59=361}"}
+{"per_second":1000,"payments":30000,"all_answered":true,"half_under_ms":0.58,"p95_ms":1.58,"p99_ms":2.99,"p999_ms":4.97,"slowest_ms":6.9,"answers":"{00=29251, 59=749}"}
+{"per_second":2000,"payments":60000,"all_answered":true,"half_under_ms":0.63,"p95_ms":2.30,"p99_ms":4.15,"p999_ms":8.42,"slowest_ms":15.2,"answers":"{00=58945, 59=1055}"}
+{"per_second":3000,"payments":90000,"all_answered":true,"half_under_ms":0.77,"p95_ms":3.39,"p99_ms":6.59,"p999_ms":12.52,"slowest_ms":19.2,"answers":"{00=87691, 59=2309}"}
