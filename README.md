@@ -25,7 +25,7 @@ And it is fast. Time to answer, network included, on one GitHub machine with 4 c
 | 2,000 | 0.4 ms | 3.5 ms | 73 ms |
 | 3,000 | 0.4 ms | 3.3 ms | 14 ms |
 
-In the second run, the machine froze for a moment: 70 payments out of 30,000 waited more than 100 ms for their history, and were answered "try again". Nothing was lost.
+In the second run, something paused for a moment, and I did not find out what: 70 payments out of 30,000 waited more than 100 ms for their history, and were answered "try again". Every payment got an answer.
 
 The payments are simulated, because banks do not publish theirs. **These percentages measure the method, not what a real bank would get.**
 
