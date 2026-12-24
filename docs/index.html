@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accept or refuse?</title>
+<meta name="description" content="Simulated card payments, judged one by one in a few milliseconds.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Martian+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2340d9;--deep:#1a2fa6;--paper:#fffdf6;--ink:#16193a;--soft:#6a6d86;--red:#d92b2b;--sun:#ffc935}
+*{box-sizing:border-box}
+body{margin:0;background:var(--blue);color:#fff;font:500 17px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+.wrap{max-width:1140px;margin:0 auto;padding:36px 20px 70px;display:grid;gap:34px 56px}
+h1{font-size:clamp(2.7rem,8vw,5.2rem);line-height:.95;letter-spacing:-.03em;font-weight:800;margin:0}
+p{margin:.7em 0;max-width:52ch}
+.note{color:#d5dbff}
+.saved{margin:26px 0 0}
+.saved b{display:block;font-size:clamp(3rem,10vw,5.4rem);line-height:1;letter-spacing:-.03em;font-weight:800;color:var(--sun);font-variant-numeric:tabular-nums}
+dl{display:grid;grid-template-columns:1fr auto;gap:11px 18px;margin:26px 0;padding:20px 0;border-top:2px solid #5d73ef;border-bottom:2px solid #5d73ef;max-width:460px}
+dt{color:#d5dbff}dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.printer{position:relative;align-self:start;max-width:520px;width:100%;justify-self:center}
+.slot{height:22px;background:#0f1b66;border-radius:11px;position:relative;z-index:2;box-shadow:0 5px 0 #14258c}
+.strip{background:var(--paper);color:var(--ink);margin:-11px 14px 0;padding:26px 0 0;font:400 12.5px/1.5 "Martian Mono",ui-monospace,monospace;height:660px;overflow:hidden;position:relative}
+.strip:after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:conic-gradient(from 135deg at 50% 0,var(--paper) 90deg,var(--blue) 0) 0 0/14px 14px;transform:scaleY(-1)}
+.pay{padding:11px 18px;border-bottom:1.5px dashed #c9c6b8;display:grid;grid-template-columns:1fr auto;gap:0 12px}
+.pay.in{animation:feed .4s ease-out}
+@keyframes feed{from{margin-top:-52px}to{margin-top:0}}
+.pay span{color:var(--soft)}
+.pay b{font-weight:600}
+.no{background:#ffe9e4}
+.no .stamp{color:var(--red);border:2px solid var(--red);border-radius:4px;padding:0 6px;font-weight:600;transform:rotate(-3deg);justify-self:end}
+.ok{color:#177a46;justify-self:end}
+.why{grid-column:1/-1;color:var(--red);margin:3px 0 0;padding:0;list-style:none}
+button{font:inherit;font-weight:700;background:#fff;color:var(--ink);border:0;border-radius:99px;padding:10px 20px;cursor:pointer}
+a{color:var(--sun)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+@media(min-width:900px){.wrap{grid-template-columns:1fr minmax(0,520px);padding-top:56px}}
+@media(max-width:560px){.strip{margin:-11px 8px 0;font-size:11.5px;height:560px}.pay{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){.pay.in{animation:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section>
+<h1>Accept or refuse?</h1>
+<p id="mode">Connecting…</p>
+<div class="saved" aria-live="off"><b id="saved">0 DH</b><span id="stolen"></span></div>
+<dl>
+<dt>Payments judged</dt><dd id="seen">0</dd>
+<dt>Frauds stopped</dt><dd id="caught">0</dd>
+<dt>Honest payments refused by mistake</dt><dd id="wrong">0</dd>
+<dt>Half of the decisions take less than</dt><dd id="middle"></dd>
+<dt>99 out of 100 take less than</dt><dd id="slow"></dd>
+</dl>
+<p><button id="pause">Pause the printer</button></p>
+<p class="note">Every card, shop and thief here is invented. The system does not know which payments are frauds. Only the simulation does, and it keeps the score.</p>
+<p><a href="https://github.com/Bartal-Mohamed-Amine/realtime-card-fraud">How it works, and what it gets wrong</a></p>
+</section>
+<section class="printer" aria-label="Latest payments"><div class="slot"></div><div class="strip" id="strip"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),n=v=>Math.round(v).toLocaleString('en-US')
+const SHOP={5411:'Groceries',5812:'Restaurant',5814:'Café',5541:'Fuel',5912:'Pharmacy',5651:'Clothes',5732:'Electronics',4511:'Airline',7011:'Hotel',4814:'Phone credit',5999:'Web shop',5816:'Games and apps',5944:'Jewellery',6011:'Cash machine',4900:'Bills'}
+const PLACE={504:'Morocco',250:'France',724:'Spain',840:'United States',826:'United Kingdom',276:'Germany',380:'Italy',792:'Turkey',784:'Emirates',156:'China',566:'Nigeria'}
+const HOW={CHIP:'chip',CONTACTLESS:'contactless',SWIPE:'magnetic strip',ONLINE:'online'}
+let paused=false,shown=new Set()
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Start the printer':'Pause the printer'}
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function receipt(p){
+  const ok=p.answer=='APPROVED',box=el('div','pay in'+(ok?'':' no'))
+  const when=new Date(p.time).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Casablanca'})
+  box.append(el('b','',SHOP[p.category]||'Shop'),el('b','',p.dirhams.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' DH'),
+    el('span','',`${when} ${PLACE[p.country]||p.country}, ${HOW[p.entry]}`),ok?el('span','ok','accepted'):el('span','stamp',p.answer=='SUSPECTED_FRAUD'?'REFUSED':'NOT NOW'))
+  if(p.reasons.length){const list=el('ul','why');p.reasons.forEach(r=>list.append(el('li','',r)));box.append(list)}
+  return box
+}
+function draw(f){
+  $('seen').textContent=n(f.seen);$('middle').textContent=f.middleMillis.toFixed(1)+' ms';$('slow').textContent=f.slowMillis.toFixed(1)+' ms'
+  const s=f.score
+  if(s&&s.warm){
+    $('saved').textContent=n(s.savedDirhams)+' DH';$('stolen').textContent=`saved, out of ${n(s.stolenDirhams)} DH that thieves tried to spend`
+    $('caught').textContent=`${n(s.caught)} of ${n(s.frauds)}`;$('wrong').textContent=`${n(s.honestRefused)} of ${n(s.honest)}`
+  }else if(s&&s.on)$('stolen').textContent='The simulated people are building their habits. Give them a minute.'
+  if(paused)return
+  for(const p of f.payments){
+    const id=p.card+p.time;if(shown.has(id))continue
+    shown.add(id);$('strip').prepend(receipt(p))
+  }
+  while($('strip').children.length>30)$('strip').lastChild.remove()
+  if(shown.size>5000)shown=new Set([...shown].slice(-500))
+}
+async function replay(){
+  const text=await (await fetch('session.jsonl')).text(),frames=text.trim().split('\n').map(l=>JSON.parse(l))
+  $('mode').textContent='A recording of the real system judging simulated payments, half a second at a time.'
+  let i=0;draw(frames[0]);setInterval(()=>{i++;if(i>=frames.length){i=0;shown.clear();$('strip').replaceChildren()}draw(frames[i])},500)
+}
+if(location.hostname.endsWith('github.io')||location.search=='?replay')replay().catch(()=>$('mode').textContent='The recording could not be loaded.')
+else{
+  const live=new EventSource('api/live')
+  live.onopen=()=>$('mode').textContent='Simulated payments, judged one by one as they arrive.'
+  live.onmessage=e=>draw(JSON.parse(e.data))
+  live.onerror=()=>$('mode').textContent='The connection is lost. Trying again…'
+}
+</script>
+</body>
+</html>
