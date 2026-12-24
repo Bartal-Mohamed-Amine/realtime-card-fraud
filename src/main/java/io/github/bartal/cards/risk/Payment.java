@@ -13,6 +13,12 @@ public record Payment(long time, String card, long centimes, String merchant, in
     }
 
     public static final int MOROCCO = 504;
+    static final long TINY = 2_000;
+
+    /** Less than 20 dirhams. Robots use such amounts to test stolen cards. */
+    public boolean tiny() {
+        return centimes < TINY;
+    }
 
     public double dirhams() {
         return centimes / 100.0;

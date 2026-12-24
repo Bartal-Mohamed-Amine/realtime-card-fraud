@@ -13,7 +13,6 @@ public final class Features {
             "payments_known", "shop_10min", "shop_tiny_10min");
     static final double NEVER = 100_000;
     static final long MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
-    public static final long TINY = 2_000; // centimes
 
     private Features() {
     }
@@ -30,7 +29,7 @@ public final class Features {
             spent += card.amounts[i] / 100.0;
             if (ago <= HOUR) {
                 in60++;
-                if (card.amounts[i] < TINY) tiny++;
+                if (card.amounts[i] < Payment.TINY) tiny++;
             }
             if (ago <= 10 * MINUTE) in10++;
         }
