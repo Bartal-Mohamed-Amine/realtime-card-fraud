@@ -1,0 +1,43 @@
+name: Load test
+
+# Starts everything with Docker, measures the answer times, and records the live screen for the public page.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [src/main/**, compose.yml, Dockerfile, .github/workflows/load.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Measure the answer times
+        run: |
+          mkdir -p results
+          DEMO=false docker compose up -d --build
+          timeout 120 sh -c 'until curl -sf localhost:8080/actuator/health; do sleep 1; done'
+          run() { docker run --rm --network host --entrypoint java realtime-card-fraud-cards -cp classes io.github.bartal.cards.tools.Load localhost 8583 "$1" 30 8 2>/dev/null; }
+          run 500 > /dev/null  # Java gets faster after a few seconds
+          for rate in 500 1000 2000 3000; do run $rate | tee -a results/load.jsonl || true; done
+          lscpu | grep -E "Model name|^CPU\(s\)" | tee results/machine.txt
+          docker compose logs cards | tail -20
+          docker compose down -v
+      - name: Record the live screen
+        run: |
+          DEMO=true docker compose up -d
+          timeout 180 sh -c 'until docker compose logs cards | grep -q "simulated shops are open"; do sleep 1; done'
+          sleep 150
+          timeout 90 curl -sN localhost:8080/api/live | grep '^data:' | cut -c6- > results/session.jsonl || true
+          wc -l results/session.jsonl
+          docker compose logs cards | tail -5
+      - name: Keep the results on their own branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan results-only && git rm -rfq --cached . && git add -f results
+          git commit -qm "Results of ${GITHUB_SHA::7}" && git push -f origin results-only:results
