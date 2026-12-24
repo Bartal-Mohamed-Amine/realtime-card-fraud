@@ -40,6 +40,8 @@
                 <!-- Classes named *IT need Docker: run them with "mvn verify" -->
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
+                <!-- Recent versions of Docker refuse the old language that Testcontainers speaks by default -->
+                <configuration><systemPropertyVariables><api.version>1.44</api.version></systemPropertyVariables></configuration>
                 <executions><execution><goals><goal>integration-test</goal><goal>verify</goal></goals></execution></executions>
             </plugin>
         </plugins>
